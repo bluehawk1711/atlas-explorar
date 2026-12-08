@@ -65,7 +65,7 @@ jobs:
             echo 'Edition must be free or full' >&2
             exit 1
           fi
-          version="$INPUT_VERSION"
+          version="$(printf '%s' "$INPUT_VERSION" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^[vV]//')"
           if [ -z "$version" ]; then
             version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n1)
           fi

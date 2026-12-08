@@ -38,7 +38,9 @@ jobs:
           INPUT_VERSION: ${{ inputs.version }}
           INPUT_PRERELEASE: ${{ inputs.prerelease }}
         run: |
-          version="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
+          # Accept "0.1.10", "v0.1.10", or a v-prefixed tag, with stray whitespace.
+          raw="${INPUT_VERSION:-$GITHUB_REF_NAME}"
+          version="$(printf '%s' "$raw" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^[vV]//')"
           python3 scripts/linux_release.py metadata --version "$version"
           prerelease=false
           if [[ "$version" == *-* || "$INPUT_PRERELEASE" == true ]]; then prerelease=true; fi

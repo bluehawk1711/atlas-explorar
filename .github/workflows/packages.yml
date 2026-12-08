@@ -26,18 +26,33 @@ permissions:
   actions: read
 
 jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.value }}
+    steps:
+      - name: Normalize the requested version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          # Accept "0.1.10" or "v0.1.10"; the packagers require the bare form.
+          value="$(printf '%s' "$INPUT_VERSION" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^[vV]//')"
+          echo "value=$value" >> "$GITHUB_OUTPUT"
   windows:
+    needs: metadata
     if: inputs.platform != 'linux'
     uses: ./.github/workflows/windows-packages.yml
     with:
-      version: ${{ inputs.version }}
+      version: ${{ needs.metadata.outputs.version }}
       edition: ${{ inputs.edition }}
       source-url: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
       reuse-run-id: ${{ inputs.windows-binaries-run }}
   linux:
+    needs: metadata
     if: inputs.platform != 'windows'
     uses: ./.github/workflows/linux-packages.yml
     with:
-      version: ${{ inputs.version }}
+      version: ${{ needs.metadata.outputs.version }}
       edition: ${{ inputs.edition }}
       source-url: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
